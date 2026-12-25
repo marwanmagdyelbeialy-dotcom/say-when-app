@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'">
+<title>Say When</title>
+<meta name="claude:search" content="A habit, goal and to-do tracker for the phone. You say or type what you want to do, tick it off each day, and every month shows how many times you did each thing, such as gym visits or each of the five daily prayers, with an honest score out of 100. Goals for a month or a year get a frank opinion on whether they are realistic. Plain rows that fill with colour as you make progress.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Say When">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow" aria-hidden="true"></div>
+<div id="app">
+  <div id="demo" hidden><span>Example data</span><button class="lt" id="demox">Start my own</button></div>
+  <main id="main"></main>
+  <aside id="side" hidden></aside>
+</div>
+<p id="nosave" role="alert" hidden></p>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<nav id="bar" aria-label="Main">
+  <button data-v="day"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg><span>Day</span></button>
+  <button data-v="month"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4"/></svg><span>Month</span></button>
+  <button data-v="year"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Year</span></button>
+  <button data-v="goals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><span>Goals</span></button>
+  <button data-v="prog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg><span>Progress</span></button>
+</nav>
+<section id="intro" aria-label="Welcome" hidden>
+  <div class="demo" id="iart" aria-hidden="true"></div>
+  <p class="brand">Say When</p>
+  <h1>Know exactly how you’re doing.</h1>
+  <p>Say what you want to keep up. Tick it off each day. At the end of the month you see every count and an honest score.</p>
+  <button class="btn" id="igo">Set up my year</button><button class="btn soft" id="idemo">Look at an example month</button>
+</section>
+<div id="fx" aria-hidden="true"></div>
+
+<dialog id="add" aria-label="Add or log"><div class="dh"><h2 id="tstate" aria-live="polite"></h2><button class="lt" id="tclose">Cancel</button></div><div class="db">
+  <p class="hint" id="thelp"></p>
+  <div class="say"><textarea id="ttext" dir="auto" rows="3" aria-label="What you want to add or log" placeholder="Gym three times a week. Pray five times a day. I read 20 pages today." maxlength="6000"></textarea><div id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="two" id="tact"><button class="btn soft" id="tmic"></button><button class="btn" id="tgo">Add</button></div>
+  <div id="tfix" hidden></div>
+  <div id="manual"><h3>Or set it up by hand</h3><button class="mi" data-new="rep"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/></svg><span>Something I repeat<small>Gym, prayers, reading, water</small></span></button><button class="mi" data-new="once"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg><span>A one-time task<small>With a date, or without</small></span></button><button class="mi" data-new="goal"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg><span>A goal<small>For a month or the whole year</small></span></button></div>
+</div></dialog>
+
+<dialog id="rev" aria-label="Check before saving"><div class="dh"><h2 id="rt"></h2></div><div class="db"><p id="rs" class="hint"></p><p id="rsaid" dir="auto" hidden></p><div id="rq"></div><div id="rl"></div></div><div class="df"><button class="btn soft" id="rno">Discard</button><button class="btn" id="ryes"></button></div></dialog>
+
+<dialog id="ed" aria-label="Edit"><form id="edf" method="dialog" novalidate>
+  <div class="dh"><h2 id="edt"></h2><button type="button" class="lt" data-close>Cancel</button></div>
+  <div class="db">
+    <div class="ttl"><button type="button" class="ico" id="e-ico" aria-label="Change emoji" aria-expanded="false"></button><input id="e-title" dir="auto" maxlength="200" autocomplete="off" placeholder="What is it?" aria-label="Name"></div>
+    <div class="icons" id="e-icons" hidden></div>
+    <span class="f">How often</span><div class="chips" id="e-kind"></div>
+    <div id="e-when"></div>
+    <div id="e-amt"><label class="f" for="e-goal">How much each time (optional)</label><div class="two"><input type="number" inputmode="decimal" step="any" id="e-goal" min="0" placeholder="20"><input id="e-unit" maxlength="20" placeholder="pages" aria-label="Unit" autocapitalize="none"></div></div>
+    <div id="e-v"></div>
+    <button type="button" class="mi sw" id="e-imp" role="switch"><span>Important<small>Counts double in your score</small></span><i></i></button>
+    <details id="e-more"><summary>More</summary><div id="e-cueb"><label class="f" for="e-cue">Right after</label><input id="e-cue" dir="auto" maxlength="60" placeholder="breakfast, work, the evening prayer" autocomplete="off"></div><span class="f">Steps</span><div id="e-steps"></div><button type="button" class="lt" id="e-addstep">Add a step</button><label class="f" for="e-notes">Notes</label><textarea id="e-notes" dir="auto" rows="3" maxlength="2000"></textarea></details>
+    <div class="ask" id="e-ask" hidden><p id="e-askt"></p><div class="chips"><button type="button" data-v="stop">Stop it, keep the history</button><button type="button" data-v="all">Delete everything</button></div></div>
+  </div>
+  <div class="df"><button type="button" class="btn soft" id="e-del">Remove</button><button class="btn" id="e-save">Save</button></div>
+</form></dialog>
+
+<dialog id="lg" aria-label="Log"><form id="lgf" method="dialog" novalidate><div class="dh"><h2 id="lgt" dir="auto"></h2><button type="button" class="lt" data-close>Cancel</button></div><div class="db"><p class="hint" id="lgh"></p><div id="lgp"></div><div id="lga"><div class="big"><input type="number" inputmode="decimal" id="lgn" min="0" step="any" aria-label="Total for this day"><span id="lgu"></span></div><div class="gb" id="lgb"><i></i></div><div class="chips" id="lgc"></div></div></div><div class="df"><button class="btn">Save</button></div></form></dialog>
+
+<dialog id="th" aria-label="Details"><div class="dh"><h2 id="tht" dir="auto"></h2><button class="lt" data-close>Close</button></div><div class="db" id="thb"></div><div class="df" id="thf"></div></dialog>
+<dialog id="gd" aria-label="Goal"><div class="dh"><h2 id="gdt" dir="auto"></h2><button type="button" class="lt" data-close>Close</button></div><div class="db" id="gdb"></div><div class="df" id="gdf"></div></dialog>
+<dialog id="ob" aria-label="Set up your year"><div class="dh"><h2>Set up</h2><button class="lt" data-close>Later</button></div><div class="db" id="obb"></div><div class="df"><button class="btn soft" id="obk" hidden>Back</button><button class="btn" id="obn"></button></div></dialog>
+<dialog id="su" aria-label="Set up the month"><div class="dh"><h2 id="sut"></h2><button class="lt" data-close>Later</button></div><div class="db" id="sub2"></div><div class="df"><button class="btn" id="suy"></button></div></dialog>
+<dialog id="rm" aria-label="Reminders"><div class="dh"><h2>Reminders</h2><button class="lt" data-close>Close</button></div><div class="db" id="rmb"></div><div class="df"><button class="btn" id="rmy">Add to my calendar</button></div></dialog>
+<dialog id="ge" aria-label="Edit goal"><form id="gef" method="dialog" novalidate><div class="dh"><h2 id="get"></h2><button type="button" class="lt" data-close>Cancel</button></div><div class="db">
+  <div class="ttl"><button type="button" class="ico" id="g-ico" aria-label="Change icon"></button><input id="g-title" dir="auto" maxlength="200" autocomplete="off" placeholder="Your goal" aria-label="Goal"></div><div class="icons" id="g-icons" hidden></div>
+  <span class="f">Reach it in</span><div class="chips" id="g-p"></div><div id="g-byb" hidden><div class="two"><input type="date" id="g-by" aria-label="Finish by"><input type="time" id="g-byt" aria-label="Time (optional)"></div><p class="hint" id="g-byl"></p></div><p class="hint" id="g-left" hidden></p><div id="g-v"></div>
+  <div id="g-num"><span class="f">Number to reach (optional)</span><div class="two"><input type="number" inputmode="decimal" step="any" min="0" id="g-target" placeholder="24" aria-label="Number to reach"><input id="g-unit" maxlength="20" placeholder="books" aria-label="What is counted"></div>
+</div>
+  <div id="g-plan"><div class="gh"><h3>What moves it</h3></div><div id="g-tasks"></div><div class="gact"><button type="button" class="lt" id="g-addt">Add something</button><button type="button" class="btn soft" id="g-ai" hidden>Plan it for me</button></div><p class="hint" id="g-msg" role="status"></p></div>
+  <details id="g-more"><summary>Counting and steps</summary><div id="g-numx" hidden><span class="f">What moves it forward</span><div class="chips" id="g-count"></div><div id="g-baseb"><label class="f" for="g-base">Already done before now (optional)</label><input type="number" inputmode="decimal" step="any" min="0" id="g-base" placeholder="0"></div></div><span class="f">Steps along the way (optional)</span><div id="g-steps"></div><button type="button" class="lt" id="g-addstep">Add a step</button></details>
+  <div class="ask" id="g-ask" hidden><p>Delete this goal. What about the things it added to your days?</p><div class="chips"><button type="button" data-v="keep">Keep them</button><button type="button" data-v="stop">Stop them too</button></div></div>
+</div><div class="df"><button type="button" class="btn soft" id="g-del">Delete</button><button class="btn" id="g-save">Save</button></div></form></dialog>
+<dialog id="em" aria-label="Make your own emoji"><form id="emf" method="dialog" novalidate><div class="dh"><h2>Make your own emoji</h2><button type="button" class="lt" data-close>Cancel</button></div><div class="db">
+  <p class="hint" id="m-hint"></p><div id="m-pic"></div><p id="m-msg" role="status"></p>
+  <label class="f" for="m-what">What should it be?</label><input id="m-what" dir="auto" maxlength="120" autocomplete="off">
+  <div class="mkr"><button type="button" class="btn soft" id="m-draw">Draw it</button><label class="btn soft" for="m-file">Use a photo<input type="file" accept="image/*" id="m-file"></label></div>
+  <div id="m-more" hidden><label class="f" for="m-fix">Change something</label><div class="mkr"><input id="m-fix" dir="auto" maxlength="160" autocomplete="off" placeholder="Make it blue"><button type="button" class="btn soft" id="m-again">Change it</button></div></div>
+</div><div class="df"><button class="btn" id="m-save">Use this emoji</button></div></form></dialog>
+<dialog id="menu" aria-label="Settings"><div class="dh"><h2>Settings</h2><button class="lt" data-close>Close</button></div><div class="db" id="menubody"></div></dialog>
+<script src="understand.js"></script><script src="core.js"></script><script src="store.js"></script><script src="app.js"></script>
+</body>
+</html>
